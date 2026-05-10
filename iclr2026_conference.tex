@@ -1,0 +1,175 @@
+\documentclass{article} % For LaTeX2e
+\usepackage{iclr2026_conference,times}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+% \usepackage{arxiv}
+\usepackage{natbib}
+\usepackage{rotating}
+
+% Optional math commands from https://github.com/goodfeli/dlbook_notation.
+\input{./files/math_commands.tex}
+
+\usepackage[colorlinks=true,bookmarks=false,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{url}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%% My 
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{amsthm} % đặt trong phần preamble
+
+% Định nghĩa môi trường "definition"
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\usepackage{ragged2e}
+% \usepackage{minted}
+\usepackage{multirow}  % Required for multirow cells
+\usepackage{array}     % For better column formatting
+\usepackage{tabularx} % Add to preamble
+% \usepackage{caption} % Table no caption numbering
+\usepackage{graphicx}
+\usepackage{multicol}
+\usepackage{multirow}
+\usepackage{cleveref}
+
+\usepackage[most]{tcolorbox}
+\usepackage{mdframed}
+
+
+% \usepackage{opticameet3}
+\newcommand\authormark[1]{\textsuperscript{#1}}
+%% standard packages and arguments should be modified as needed
+\usepackage{amsmath,amssymb}
+\usepackage[colorlinks=true,bookmarks=false,citecolor=blue,urlcolor=blue]{hyperref} %pdflatex
+%\usepackage[breaklinks,colorlinks=true,bookmarks=false,citecolor=blue,urlcolor=blue]{hyperref} %latex w/dvipdf
+
+\usepackage{listings}
+\usepackage{xcolor}
+%table
+\usepackage{tabularx}
+\usepackage{booktabs}
+
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                         
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+
+\lstset{style=mystyle}
+
+\usepackage{array} % in your preamble
+\newcolumntype{Y}{>{\centering\arraybackslash}X}         % centered X column
+
+% \setlength{\parindent}{0pt}
+
+% For citation
+% \usepackage[style=authoryear,backend=biber]{biblatex}
+% \addbibresource{reference.bib}
+% \usepackage{natbib} 
+% \newcommand{\fetal}[1]{%
+%   \citeauthor{#1}~\emph{et\,al.} (\citeyear{#1})%
+% }
+\usepackage[most]{tcolorbox}
+\newtcbox{\inlinecode}{on line,
+  box align=base,
+  colback=gray!20,    % background color
+  colframe=gray!50,   % border color
+  boxrule=0.5pt,
+  arc=3pt,            % curve angle
+  left=2pt, right=2pt, top=1pt, bottom=1pt,
+  fontupper=\ttfamily\footnotesize % monospace font
+}
+
+
+\usepackage{enumitem} %customize bullet and ...
+
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{patterns}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\title{RHIM: Benchmarking Redundant Hypothesis Identification Reveals Systematic Gaps in LLM Logical Reasoning}
+
+% Authors must not appear in the submitted version. They should be hidden
+% as long as the \iclrfinalcopy macro remains commented out below.
+% Non-anonymous submissions will be rejected without review.
+
+\author{Hai Dinh, Tuan Luong \& Kha Pham \thanks{ Use footnote for providing further information
+about author (webpage, alternative address)---\emph{not} for acknowledging
+funding agencies.  Funding acknowledgements go at the end of the paper.} \\
+Mathematic-Informatic Department\\
+Ho Chi Minh University of Education\\
+ \\
+\texttt{\{4501101017,4701101050\}@student.hcmue.edu.vn} \\
+\texttt{\{khapt\}@hcmue.edu.vn}
+}
+
+\theoremstyle{definition}
+\newtheorem{task}{Task}[section]
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+% The \author macro works with any number of authors. There are two commands
+% used to separate the names and addresses of multiple authors: \And and \AND.
+%
+% Using \And between authors leaves it to \LaTeX{} to determine where to break
+% the lines. Using \AND forces a linebreak at that point. So, if \LaTeX{}
+% puts 3 of 4 authors names on the first line, and the last on the second
+% line, try using \AND instead of \And before the third author name.
+
+\newcommand{\fix}{\marginpar{FIX}}
+\newcommand{\new}{\marginpar{NEW}}
+
+% \iclrfinalcopy % Uncomment for camera-ready version, but NOT for submission.
+\begin{document}
+\maketitle
+% \input{./files/0_abstract.tex}
+% \input{./files/1_introduction.tex}
+% \input{./files/support_material/0_image1.tex}
+% \input{./files/2_related_work.tex}
+% \input{./files/3_preliminaries.tex}
+% \input{./files/4_methodology.tex}
+% \input{./files/5_experiments.tex}
+% \input{./files/6_discussion_and_conclusion.tex}
+
+
+
+%\subsubsection*{Author Contributions}
+%% If you'd like to, you may include  a section for author contributions as is done in many journals. This is optional and at the discretion of the authors.
+%
+%\subsubsection*{Acknowledgments}
+%% Use unnumbered third level headings for the acknowledgments. All acknowledgments, including those to funding agencies, go at the end of the paper.
+
+
+\bibliographystyle{iclr2026_conference}
+\bibliography{iclr2026_conference}
+\newpage
+\appendix
+\input{./files/7_appendix.tex}
+
+\end{document}

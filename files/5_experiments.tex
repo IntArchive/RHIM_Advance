@@ -1,0 +1,56 @@
+\input{./files/support_material/2_table2_stratified_accuracy.tex}
+\section{Experiments and Results}
+\label{exp}
+\subsection{Experimental Setup}
+\paragraph{Models.}
+We evaluate the following state-of-the-art LLMs on mathematical reasoning benchmarks AIME. The reasoning models include (DeepSeek-V3
+.2 Thinking Mode) and GPT-5.2 (reason medium), while the non-reasoning models comprise DeepSeek-Chat (DeepSeek-V3.2 Non-thinking Mode), Gemini-2.5-Flash, and Qwen3-Next-80B-A3B-Instruct.
+
+\paragraph{Evaluation Data.}
+All experiments are conducted on the manually verified subset of 200 problems from RHIM, which provides high-confidence ground truth for redundancy annotations. To assess model reliability, we employ a two-phase evaluation strategy: we first test models on these problems \emph{without} redundant assumptions to measure false positive rates—if models incorrectly identify redundancies in original problems, this indicates unreliable reasoning or bias toward user expectations. Only after establishing baseline reliability do we evaluate performance on problems with injected redundant assumptions. Random baseline performance is 25.8\% due to variable hypothesis counts.
+
+\subsection{Experiment 1: Redundant Hypothesis Detection and Identification}
+
+\paragraph{Methodology.}
+We evaluate models on Tasks~\ref{task:detection} and \ref{task:identification} using a single structured prompt that requests both outputs sequentially. The prompt instructs the model to determine whether the problem contains a redundant hypothesis (yes/no), identify which specific assumption is redundant if applicable, and provide justification for the determination. The prompt is provided in Appendix~\ref{app:detect_prompt_epx1}.
+
+\paragraph{Results.}
+Table~\ref{tab:detection_and_identification} reveals two critical failures. First, all models exhibit systematic bias toward claiming redundancy: perfect recall (1.000) but poor specificity (0.005--0.620), with false alarm rates of 38--99.5\%. DeepSeek-Chat demonstrates extreme bias (FAR=0.995), while even top performers GPT-5.2 and Gemini-2.5-Flash misclassify 38--41\% of non-redundant problems. Second, unconditional identification accuracy collapses to 32.1--63.8\%—barely above the 25.8\% random baseline—with GPT-5.2 achieving the best performance (63.8\%) and DeepSeek-Chat falling below chance (32.1\%).
+
+\paragraph{Analysis.}
+The results demonstrate that models are strongly biased toward claiming redundancy (perfect recall, FAR=38--99.5\%) yet cannot reliably identify which hypothesis is actually redundant (unconditional identification 32--64\%). This two-level failure suggests models exploit superficial problem-structure cues to trigger "redundancy exists" responses without performing the rigorous logical sufficiency analysis required to pinpoint the redundant assumption. A system that indiscriminately flags 38--99.5\% of problems as redundant while achieving near-chance identification accuracy provides limited practical utility for redundancy detection tasks. 
+
+\paragraph{Stratified Analysis: Hypothesis Count Sensitivity.}
+In the Table~\ref{tab:stratified_results}, performance across hypothesis counts shows irregular patterns rather than expected monotonic degradation, with Gemini-2.5-Flash peaking at 6 hypotheses (92.9\%, n=14) and the extreme values at 8 hypotheses (50-100\%, n=2) reflecting statistical noise from insufficient samples rather than genuine model capabilities, while the bulk of problems (220/400 with 2-3 hypotheses) show relatively stable performance (62.5-73.9\%) across models.
+
+\paragraph{Error Analysis: Wrong Hypothesis Identification.}
+Show in Table~\ref{tab:error_breakdown}, false positives dominate all error distributions (67.7--73.4\% of total errors) while false negatives are entirely absent (FN=0), indicating models default to "when in doubt, claim redundancy" rather than performing balanced logical analysis.
+
+\input{./files/support_material/3_table3_error_breakdown.tex}
+\subsection{Experiment 2: Agentic Pipeline with Proof Verification}
+\label{exp2:verification}
+\paragraph{Motivation.}
+Direct evaluation of redundancy identification is limited because models may correctly identify alternative redundant hypotheses not captured by our ground truth. To address this, we implement agentic pipelines where models must prove their detected hypotheses are redundant (Task~\ref{task:verification}), then evaluate proof validity using DeepSeek-Reasoner as an automated verifier, calibrated on control problems without redundancy.
+
+\paragraph{Pipeline Architectures.}
+We implement two pipeline variants. Pipeline 1 (Solver-Verifier) uses a single solver agent followed by a separate verifier, while Pipeline 2 (Task-Decomposition) decomposes reasoning into specialized agents for detection, planning, and proof writing, followed by verification. Complete role specifications and prompts are in Appendix~\ref{app:pipeline_roles}.
+
+\paragraph{Result: Detection and Identification.}
+Table~\ref{tab:detection_and_identification} shows that both pipelines inherit the yes-bias from Experiment~1, achieving perfect recall (1.000) at the cost of elevated false alarm rates (0.270--0.430) and poor specificity (0.570--0.730). Pipeline~2 with DS-Chat+DSR attains the highest exact match (0.752) and unconditional identification accuracy (0.626), while Pipeline~1 with Gemini-2.5-F+DSR leads on detection metrics (Det. Acc=0.865, F1=0.881, FAR=0.270) yet yields the lowest identification accuracy (UIA=0.498)---the widest detection--identification gap across all configurations.
+
+\paragraph{Analysis.}
+The inversion between detection and identification performance exposes a structural limitation of the solver-verifier architecture: a stronger solver produces more confident redundancy claims, which improves detection statistics while simultaneously misleading the downstream reviewer on hypothesis localization. Pipeline~2's task-decomposition design partially mitigates this by forcing explicit reasoning decomposition before identification, yielding more balanced performance across both levels. Nevertheless, the persistent yes-bias and sub-0.63 unconditional identification accuracy across all configurations confirm that architectural augmentation alone cannot overcome the shallow redundancy heuristics embedded in the underlying models.
+
+
+\input{./files/support_material/4_table4.tex}
+\paragraph{Stratified Analysis: Hypothesis Count Sensitivity.}
+As shown in Table~\ref{tab:stratified_results}, both pipelines exhibit irregular rather than monotonically degrading performance across hypothesis counts, with a consistent trough at 4 hypotheses (0.526--0.712) before partial recovery at 5, marking it as a structural difficulty threshold rather than a scaling artifact. Pipeline~2 maintains comparatively stable mid-range performance (0.637--0.782 for 2--4 hypotheses), whereas Pipeline~1 degrades more sharply, suggesting task decomposition better preserves reasoning coherence under growing hypothesis load. Extreme values beyond 6 hypotheses ($n \leq 14$) carry wide confidence intervals and should not be over-interpreted.
+
+\paragraph{Error Analysis: Wrong Hypothesis Identification.}
+As shown in Table~\ref{tab:error_breakdown}, false positives dominate all error distributions (42.4--73.5\%) while false negatives remain entirely absent, confirming that the yes-bias inherited from Experiment~1 persists structurally through both pipeline architectures. The starkest anomaly lies in Pipeline~1 with Gemini-2.5-F+DSR, where WH errors constitute 57.6\% of total errors---the highest across all configurations---revealing that superior detection does not imply accurate localization. Pipeline~2 achieves the lowest overall error rates (24.8--29.2\%), indicating that task decomposition suppresses over-detection without resolving its root cause.
+
+\paragraph{Results: Verification.}
+Both pipelines inherit the systematic over-prediction bias from Experiment 5.1, achieving perfect recall but 27--43\% false alarm rates (Table~\ref{tab:detection_and_identification}). Most critically, Table~\ref{tab:exp2_reviewer} shows that DeepSeek-Reasoner accepts 23--34.5\% of logically invalid proofs on control problems where redundancy is impossible by construction, achieving only 61.2--72.2\% verification accuracy despite being a state-of-the-art reasoning model.
+
+\paragraph{Analysis.}
+The results reveal two critical limitations. First, architectural changes cannot overcome the fundamental yes-bias: both pipelines achieve perfect recall but 27--43\% false alarm rates, demonstrating that over-prediction is embedded in the models rather than prompt design. Second, state-of-the-art reasoning models cannot serve as reliable automated proof verifiers, accepting 23--34.5\% of logically invalid proofs even where redundancy is provably impossible. This unreliability undermines model-generated proofs and necessitates human oversight or formal verification tools for high-stakes mathematical reasoning applications.

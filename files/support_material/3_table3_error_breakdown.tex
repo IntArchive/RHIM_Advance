@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Error distribution breakdown across reasoning, non-reasoning, and agentic pipeline configurations, categorized into three mutually exclusive error types: False Positive (FP, claimed redundancy when none exists), False Negative (FN, missed actual redundancy), and Wrong Hypothesis (WH, detected redundancy but localized the wrong hypothesis). Percentages within FP, FN, and WH columns indicate each type's share of total errors for that model. Strikingly, false negatives are entirely absent across all models (FN=0), while false positives dominate (42.4--78.8\%), confirming a universal yes-bias; the remaining WH errors reveal that even correct detection frequently fails at precise localization, with Agentic P.1 Gemini-2.5-F+DSR exhibiting the most severe localization failure (WH=57.6\%).}
+\label{tab:error_breakdown}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\hline
+\textbf{Mode} & \textbf{Model} & \textbf{Total Errors} & \textbf{FP} & \textbf{FN} & \textbf{WH} & \textbf{Error Rate} \\ \hline
+Reasoning     & DeepSeek-Reasoner       & 133 & 90 (67.7\%)  & 0 (0.0\%) & 43 (32.3\%) & 33.2\% \\
+              & GPT-5.2                 & 110 & 74 (67.3\%) & 0 (0.0\%) & 36 (32.7\%) & 27.6\% \\ \hline
+Non-reasoning & Qwen3-80B               & 165 & 130 (78.8\%) & 0 (0.0\%) & 35 (21.2\%) & 41.2\% \\
+              & DeepSeek-Chat           & 271 & 199 (73.4\%) & 0 (0.0\%) & 72 (26.6\%) & 67.8\% \\
+              & Gemini-2.5-Flash        & 113 & 82 (72.6\%)  & 0 (0.0\%) & 31 (27.4\%) & 28.2\% \\ \hline
+Agentic P.1           & DS-Chat + DSR      & 121 & 78 (64.5\%) & 0 (0.0\%) & 43 (35.5\%) & 30.4\% \\
+              & Gemini-2.5-F + DSR & 125 & 53 (42.4\%) & 0 (0.0\%) & 72 (57.6\%) & 31.9\% \\ \hline
+Agentic P.2   & DS-Chat + DSR      &  99 & 65 (65.7\%) & 0 (0.0\%) & 34 (34.3\%) & 24.8\% \\
+              & Gemini-2.5-F + DSR & 117 & 86 (73.5\%) & 0 (0.0\%) & 31 (26.5\%) & 29.2\% \\ \hline
+\end{tabular}%
+}
+\end{table}

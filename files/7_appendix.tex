@@ -1,0 +1,174 @@
+\section{Appendix}
+\subsection{Samples from Lean}
+\label{app:samples_from_Lean}
+\begin{center}
+\begin{tcolorbox}[breakable, colframe=blue!60!yellow, colback=blue!5!white, title=Linear Algebra Problem with redundant assumption (Assumption 3), width=1.0\textwidth]
+
+On $X = C[-1;1]$, we have the metric $\rho(x,y) = \int_{-1}^{1}\vert x(t) - y(t)\vert dt$                                                                                    
+
+Given $(x_{n})_{n}\subset X$ defined by                                              
+$$                                                                                    
+x_{n}(t)={\displaystyle {\begin{cases}1, \text{if} -1 \leq t \leq -\frac{1}{n}\\-nt, 
+ \text{if} -\frac{1}{n} < t< \frac{1}{n}\\-1, \text{if} \frac{1}{n} \leq t\leq       
+1\end{cases}}}                                                                       
+$$                                                                                    
+
+Prove that $(x_{n})_{n}$ is Cauchy sequence but not converging and then implying     
+$(X,\rho)$ is not complete
+
+\end{tcolorbox}
+\end{center}
+\noindent\begin{minipage}{\textwidth}
+%\captionof{boxes}{Example grading response for a \textit{ODEs} problem that gets zero point.}\label{box_grading}
+\begin{center}
+    \textbf{Solution}
+\end{center}
+
+
+
+Given $n,m \in \mathbb{N}$, without loss of generality, we assume $n < m$. Then
+$$
+\begin{aligned}
+    \rho(x_{n},x_{m})&=\int_{-1}^{1}\vert x_{n}(t)-x_{m}(t)\vert dt \\
+            &= S_{1} + S_{2}\\
+            &=\frac{1}{n}-\frac{1}{m} 
+\end{aligned}
+$$
+This imply $\lim_{ n,m \to \infty }\rho(x_{n},x_{m})=0$. So $(x_{n})_{n}$ is a Cauchy sequence.
+
+Assume that $(X, \rho)$ is complete, then $(x_{n})_{n}\subset X$ is a Cauchy sequence so there exists $x \in X$ such that
+$$
+x_n(t) \xrightarrow{\rho} x(t).
+$$
+
+Let $a\in(0,1)$ be arbitrary. Then there exists $n\in\mathbb{N}$ such that
+$$
+\frac{1}{n}<a .
+$$
+
+Hence
+$$
+0 \le \int_{-a}^{a}|x_n(t)-x(t)|\,dt
+\le
+\int_{-1}^{1}|x_n(t)-x(t)|\,dt .
+$$
+
+Moreover,
+$$
+\rho(x_n,x)
+=
+\int_{-1}^{-a}|1-x(t)|\,dt
++
+\int_{a}^{1}|-1-x(t)|\,dt .
+$$
+
+Thus
+$$
+\rho(x_n,x)
+=
+\int_{-1}^{-a}|1-x(t)|\,dt
++
+\int_{a}^{1}|-1-x(t)|\,dt .
+$$
+
+As $n\to\infty$, we obtain
+$$
+\rho(x_n,x)\to0 .
+$$
+
+Since $a\in(0,1)$ is arbitrary, this implies
+$$
+x(t)=1 \quad \text{for } t\in(-1,0)
+$$
+and
+$$
+x(t)=-1 \quad \text{for } t\in(0,1).
+$$
+
+Therefore
+$$
+\lim_{t\to0^-}x(t)=1,
+\qquad
+\lim_{t\to0^+}x(t)=-1.
+$$
+
+Hence
+$$
+\lim_{t\to0^-}x(t)\neq\lim_{t\to0^+}x(t).
+$$
+
+Thus $x$ is not continuous at $t=0$, which contradicts the assumption that
+$$
+x\in C[-1,1].
+$$
+
+Therefore the $(X,\rho)$ is not complete
+\end{minipage}
+
+\section*{Geometric Illustration}
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=3]
+
+% axes
+\draw[->] (-1.2,0) -- (1.2,0) node[right] {$t$};
+\draw[->] (0,-1.2) -- (0,1.2) node[above] {$y$};
+
+% origin
+\node[below left] at (0,0) {$O$};
+
+% ticks
+\draw (1,0.02) -- (1,-0.02) node[below] {$1$};
+\draw (-1,0.02) -- (-1,-0.02) node[below] {$-1$};
+
+\draw (0.2,0.02) -- (0.2,-0.02) node[below] {$\frac{1}{n}$};
+\draw (-0.2,0.02) -- (-0.2,-0.02) node[below] {$-\frac{1}{n}$};
+
+% main line
+\draw[thick] (-1,-1) -- (1,1);
+\node at (0.65,0.7) {$x_n(t)$};
+
+% shaded region S1
+\draw[thick] (0,0) -- (0.8,0.8);
+\draw[thick] (0.8,0.8) -- (1,0.8);
+\draw[thick] (1,0.8) -- (0,0);
+\fill[pattern=north east lines] (0,0) -- (0.8,0.8) -- (1,0.8) -- cycle;
+
+\node at (0.75,0.45) {$S_1$};
+
+% shaded region S2
+\draw[thick] (0,0) -- (-0.8,-0.8);
+\draw[thick] (-0.8,-0.8) -- (-1,-0.8);
+\draw[thick] (-1,-0.8) -- (0,0);
+\fill[pattern=north east lines] (0,0) -- (-0.8,-0.8) -- (-1,-0.8) -- cycle;
+
+\node at (-0.75,-0.45) {$S_2$};
+
+\end{tikzpicture}
+\caption{Geometric illustration of the areas $S_1$ and $S_2$ used to compute $\rho(x_n,x)$.}
+\end{figure}
+
+
+
+
+
+\begin{center}
+\begin{tcolorbox}[breakable, colframe=blue!60!yellow, colback=blue!5!white, title=Abstract Algebra Problem with redundant assumption (Assumption 5), width=1.0\textwidth]
+
+Assumption: \\
+Assumption 1: $G$ is an abelian group, \\
+Assumption 2: $a \in G$ has order $m$, \\
+Assumption 3: $b \in G$ has order $n$, \\
+Assumption 4: $m$ and $n$ are positive integers. \\
+Assumption 5: $$\rm X,Y \in G\ \ \Rightarrow\ \ \exists\ Z \in G\!:\  o(Z) = lcm(o(X),o(Y))\qquad\ \ \ \ \ $$
+Problem: \\
+Prove that there exists an element in $G$ whose order is the least common multiple of $m$ and $n$.
+
+\end{tcolorbox}
+\end{center}
+\noindent\begin{minipage}{\textwidth}
+%\captionof{boxes}{Example grading response for a \textit{ODEs} problem that gets zero point.}\label{box_grading}
+\end{minipage}
+
+
+

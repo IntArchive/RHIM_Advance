@@ -1,0 +1,38 @@
+\section{Preliminaries}
+\label{sec:prelim}
+We establish the formal framework for analyzing redundant hypotheses in mathematical proof problems. This formalization provides the theoretical foundation for our benchmark construction and evaluation methodology.
+
+\subsection{Mathematical Proof Problems and Hypothesis Redundancy}
+\begin{definition}[Proof Problem]
+\label{def:proof_problem}
+A mathematical proof problem $\mathcal{P}$ is a tuple $(\mathcal{A}, G)$ where $\mathcal{A} = \{A_1, A_2, \ldots, A_n\}$ is a finite set of assumptions (hypotheses), each representing a mathematical statement or condition, and $G$ is the goal statement to be proven. A solution to $\mathcal{P}$ is a valid mathematical proof demonstrating that $G$ follows from $\mathcal{A}$ through sound logical inference.
+\end{definition}
+The notion of redundancy captures whether an assumption is essential for establishing the goal statement.
+\begin{definition}[Redundant Hypothesis]
+\label{def:redundant}
+Let $\mathcal{P} = (\mathcal{A}, G)$ be a proof problem with $\mathcal{A} = \{A_1, \ldots, A_n\}$. An assumption $A_i \in \mathcal{A}$ is \emph{redundant} if and only if there exists a valid proof of $G$ using only the reduced assumption set $\mathcal{A} \setminus \{A_i\}$.
+\end{definition}
+Equivalently, $A_i$ is redundant when its removal does not affect the provability of $G$. We denote the set of all redundant hypotheses in $\mathcal{P}$ as $\mathcal{R}(\mathcal{P}) \subseteq \mathcal{A}$.
+
+\begin{remark}[Redundancy Types and Problem Scope]
+Definition~\ref{def:redundant} encompasses two types: assumptions derivable from $\mathcal{A} \setminus \{A_i\}$, and assumptions unnecessary for proving $G$ even if not derivable. For unambiguous evaluation, we restrict to problems with exactly one redundant assumption ($|\mathcal{R}(\mathcal{P})| = 1$), identified as intermediate results in community-validated proofs.
+\end{remark}
+\subsection{Evaluation Tasks}
+We formalize three hierarchical tasks for assessing LLM capabilities in redundancy reasoning:
+
+\begin{task}[Detection]
+\label{task:detection}
+Given $\mathcal{P} = (\mathcal{A}, G)$, determine whether redundancy exists, $|\mathcal{R}(\mathcal{P})| > 0$.
+\end{task}
+
+\begin{task}[Identification]
+\label{task:identification}
+Given $\mathcal{P} = (\mathcal{A}, G)$ where $|\mathcal{R}(\mathcal{P})| > 0$, identify $A_i \in \mathcal{R}(\mathcal{P})$.
+\end{task}
+
+\begin{task}[Verification]
+\label{task:verification}
+Given $\mathcal{P} = (\mathcal{A}, G)$ and a hypothesis $A_i \in \mathcal{A}$ claimed to be redundant, construct a valid proof of $G$ from $\mathcal{A} \setminus \{A_i\}$, thereby verifying $A_i \in \mathcal{R}(\mathcal{P})$ per Definition~\ref{def:redundant}.
+\end{task}
+
+Task~\ref{task:verification} addresses the limitation that our ground truth captures only one redundant hypothesis per problem, while models may identify alternative valid redundancies. By requiring formal proofs, we can validate such identifications, which we evaluate in Experiment~\ref{exp2:verification}.

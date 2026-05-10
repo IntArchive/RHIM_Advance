@@ -1,0 +1,50 @@
+\section{The RHIM Benchmark}
+\label{sec:dataset}
+
+We introduce RHIM (Redundant Hypothesis Identification in Mathematics), a benchmark comprising 200 with mathematical proof problems exactly one injected redundant hypothesis—designed to evaluate whether large language models can detect and reason about hypothesis redundancy. Each redundant hypothesis is verifiably unnecessary through community-validated proofs, ensuring ground truth validity. The benchmark is constructed through a systematic five-stage pipeline balancing validity guarantees with mathematical diversity.
+
+\subsection{Dataset Construction Pipeline}
+
+Our construction methodology ensures both validity of redundant hypotheses and diversity of mathematical content. Figure~\ref{fig:datacuration} illustrates the complete pipeline.
+
+\paragraph{Stage 1: Data Collection and Preprocessing.}
+We retrieve 11,776 mathematical problems from Math Stack Exchange using its official API. To ensure quality and relevance, we retain only problems tagged as proof-based questions, require the presence of an accepted answer (community-validated solution), and exclude problems containing figures or diagrams that cannot be processed programmatically. This filtering yields an initial corpus of high-quality proof problems suitable for further processing.
+
+\paragraph{Stage 2: Proof Problem Filtering.}
+Not all problems passing Stage 1 are appropriate for redundancy analysis. We apply content-based filtering to exclude problems requesting counterexamples or verification tasks, open-ended exploration problems without clear proof objectives, and problems with ambiguous or underspecified goal statements. After this stage, 3,439 well-defined proof problems remain, each with a clear set of assumptions and a goal statement.
+
+\paragraph{Stage 3: Problem Structuring.}
+Mathematical problems on Math Stack Exchange are presented in natural language with varying formats, making systematic hypothesis manipulation infeasible without normalization. We therefore reformulate each problem into a canonical structured form (see Appendix~\ref{app:structured_problem}) using DeepSeek-R1, explicitly separating enumerated assumptions from the goal statement. This structuring is crucial for subsequent redundancy injection and ensures consistent problem representation across the benchmark. The complete prompt is provided in Appendix~\ref{app:structure_prompt}.
+
+\paragraph{Stage 4: Redundant Assumption Injection.}
+This stage constructs problems satisfying $|\mathcal{R}(\mathcal{P})| = 1$ by leveraging accepted solutions. The procedure operates as follows. First, from each accepted answer, we extract intermediate mathematical statements using regex-based rules (detailed in Appendix~\ref{app:extraction_rules}). These rules prioritize expressions enclosed in mathematical delimiters (\texttt{\$\$...\$\$}) and statements containing logical or relational symbols ($=$, $\neq$, $<$, $\leq$, $\in$, $\subseteq$, etc.). Second, an extracted statement $S$ becomes a redundant hypothesis candidate if it appears as an intermediate result in the proof. By construction, if $S$ is proven using the original assumptions $\mathcal{A}$, then adding $S$ to $\mathcal{A}$ creates a redundant hypothesis—the proof itself witnesses that the goal $G$ is provable from $\mathcal{A}$ alone. Third, we select exactly one candidate statement per problem and inject it into the structured assumption set, creating $\mathcal{A}' = \mathcal{A} \cup \{S\}$. The augmented problem $\mathcal{P}' = (\mathcal{A}', G)$ now contains a known redundant hypothesis $S$.
+
+This construction ensures ground truth validity: every redundant hypothesis in RHIM is verifiably redundant via the original accepted proof.
+
+\paragraph{Stage 5: Manual Quality Control.}
+We apply human verification to ensure benchmark quality across four criteria. First, we retain only problems where injected hypotheses appear in display math (\verb|$$...$$|) rather than inline math (\verb|$...$|), as display-mode statements represent substantial mathematical results rather than notational fragments. Second, we filter problems requiring specialized mathematical background beyond general graduate-level training—problems incomprehensible even after careful reading of question and accepted answer indicate domain specificity unsuitable for general LLM evaluation. Third, we verify that structured reformulation preserves the original problem's assumption count, removing cases where LLM structuring introduced spurious assumptions or omitted essential ones. Fourth, we validate logical consistency between original and structured forms, ensuring reformulation does not alter mathematical content. This manual curation produces 200 high-confidence problems with verified redundancy annotations suitable for rigorous evaluation. 
+
+
+% 3. Filter out the problem which the assumption is a call of mathematical object $\bigcup_{\alpha < \omega_1} S_\alpha$ or doesn't have meaning $\in\emptyset$, $\mathbb{C} \to \mathbb{C}$ 
+\input{./files/support_material/1_table1.tex}
+\subsection{Dataset Characteristics}
+
+\paragraph{Scale and Diversity.}
+RHIM comprises 200 manually verified problems spanning diverse mathematical domains (see Figure~\ref{fig:wordcloud} and Table~\ref{tab:tag_stats}). The benchmark emphasizes core topics including real analysis (21.5\%), sequences and series (14.5\%), calculus (13.5\%), inequalities (12.5\%), and linear algebra (11.0\%), with substantial coverage of integration, abstract algebra, measure theory, complex analysis, number theory, and topology. These problems represent careful curation from 3,439 structured candidates, with manual filtering selecting 200 problems (32.4\% acceptance rate). This conservative selection prioritizes quality over quantity, establishing a high-confidence evaluation set while suggesting future expansion to approximately 1,100 problems from the remaining candidate pool.
+
+\paragraph{Quality Assurance.}
+Each problem satisfies four properties: well-formedness (clear separation between assumptions and goal), provability (existence of community-accepted proof), ground truth validity (constructive proof that the redundant hypothesis is indeed redundant), and single redundancy (exactly one redundant hypothesis per problem).
+
+\paragraph{Data Schema.}
+The benchmark contains two primary fields: \texttt{Original\_Problem\_with \_numerical\_assumption} stores the original structured problem with numerically ordered assumptions, while \texttt{Problem\_with\_redundant\_assumption} contains the augmented problem with one injected redundant hypothesis, also with numerically ordered assumptions. Complete schema details including metadata fields are provided in Appendix~\ref{app:schema}.
+
+\subsection{Evaluation Protocol}
+
+\paragraph{Evaluation Data.}
+We evaluate on 200 manually verified problems from RHIM and 200 original problems without redundancy. This balanced design prevents trivial solutions and enables measurement of both detection precision (avoiding false alarms on non-redundant problems) and recall (catching actual redundancy). Random baseline performance is 25.8\% due to variable hypothesis counts (1--8 per problem).
+
+\paragraph{Metrics.}
+We employ task-specific metrics corresponding to Tasks~\ref{task:detection}--\ref{task:verification}. Detection (Task~\ref{task:detection}) uses accuracy, precision, recall, F1-score, specificity (\textbf{Spec}$\uparrow$), and false alarm rate (\textbf{FAR}$\downarrow$). Identification (Task~\ref{task:identification}) measures unconditional identification accuracy (\textbf{UIA}$\uparrow$)—correct hypothesis identification across all 400 problems, penalizing false positives on non-redundant cases—alongside exact match accuracy (\textbf{ExM}$\uparrow$). Verification (Task~\ref{task:verification}) assesses proof validity through automated checking using DeepSeek-Reasoner as verifier, evaluated on control problems where redundancy is provably impossible.
+
+\paragraph{Two-Phase Evaluation Strategy.}
+We first test models on problems \emph{without} redundancy to establish baseline reliability and measure false positive rates—if models incorrectly identify redundancies in original problems, this indicates systematic bias. Only after characterizing this bias do we evaluate performance on problems with injected redundant hypotheses. This protocol reveals whether models genuinely understand redundancy or merely pattern-match surface cues.

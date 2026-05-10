@@ -1,0 +1,10 @@
+*.aux
+*.bbl
+*.fdb_latexmk
+*.synctex.gz
+*.blg
+*.fls
+*.log
+
+_minted-iclr2026_conference/
+submissions/

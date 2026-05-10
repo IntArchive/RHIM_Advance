@@ -1,0 +1,27 @@
+\begin{table}[]
+\centering
+\caption{Pipeline detection and identification performance on Task 1. Both pipelines inherit the yes-bias from Experiment 1.}
+\label{tab:exp2_detection}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccccc}
+\hline
+\textbf{Mode} &
+  \textbf{Model} &
+  \textbf{Det. Acc $\uparrow$} &
+  \textbf{Det. Prec $\uparrow$} &
+  \textbf{Det. Rec $\uparrow$} &
+  \textbf{Det. F1 $\uparrow$} &
+  \textbf{ExM $\uparrow$} &
+  \textbf{UIA $\uparrow$} &
+  \textbf{FAR $\downarrow$} &
+  \textbf{Spec $\uparrow$} \\ \hline
+Pipeline 1 & DS-Chat + DSR    & 0.804 & 0.717 & 1.000 & 0.835 & 0.696 & 0.562 & 0.390 & 0.610 \\
+ & Gemini-2.5-F + DSR & 0.865 & 0.787 & 1.000 & 0.881 & 0.681 & 0.498 & 0.270 & 0.730 \\ \hline
+Pipeline 2 & DS-Chat + DSR    & 0.838 & 0.755 & 1.000 & 0.860 & 0.752 & 0.626 & 0.325 & 0.675 \\
+ & Gemini-2.5-F + DSR & 0.785 & 0.699 & 1.000 & 0.823 & 0.708 & 0.591 & 0.430 & 0.570 \\ \hline
+\end{tabular}%
+}
+\smallskip
+\raggedright
+\scriptsize\textit{Abbreviations---}DSR: DeepSeek-Reasoner; DS-Chat: DeepSeek-Chat; Gemini-2.5-F: Gemini-2.5-Flash.
+\end{table}

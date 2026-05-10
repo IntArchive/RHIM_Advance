@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\caption{DeepSeek-Reasoner reviewer performance on proof verification across both agentic pipeline configurations, evaluated on a held-out control set of problems without redundancy. Metrics include FAR$_{\text{rv}}$ (false acceptance rate of invalid proofs), TNR$_{\text{rv}}$ (true negative rate), and standard classification metrics (Acc, Rec, Prec), where subscript $_{\text{rv}}$ denotes reviewer-level evaluation distinct from the detection metrics in Table~\ref{tab:detection_and_identification}. Pipeline~2 with DeepSeek-Chat achieves the lowest false acceptance rate (FAR$_{\text{rv}}$=0.230) and highest precision (0.745), while Pipeline~2 with Gemini-2.5-Flash degrades substantially (FAR$_{\text{rv}}$=0.345), suggesting that the task-decomposition architecture benefits reviewer reliability only when paired with a compatible solver. $\uparrow$ indicates higher is better, $\downarrow$ indicates lower is better.}
+\label{tab:exp2_reviewer}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\hline
+\textbf{Pipeline}     & \textbf{Model}                       & \textbf{FAR}$_{\text{rv}}$ $\downarrow$ & \textbf{TNR}$_{\text{rv}}$ $\uparrow$ & \textbf{Acc}$_{\text{rv}}$ $\uparrow$ & \textbf{Rec}$_{\text{rv}}$ $\uparrow$ & \textbf{Prec}$_{\text{rv}}$ $\uparrow$ \\ \hline
+Pipeline 1 & DeepSeek-Chat + DeepSeek-Reasoner    & 0.300 & 0.700 & 0.650 & 0.610 & 0.670 \\
+(Solver-Verifier) & Gemini-2.5-Flash + DeepSeek-Reasoner & 0.280 & 0.720 & 0.720 & 0.730 & 0.720 \\ \hline
+Pipeline 2 & DeepSeek-Chat + DeepSeek-Reasoner    & 0.230 & 0.770 & 0.722 & 0.675 & 0.745 \\
+(Task-Decomposition) & Gemini-2.5-Flash + DeepSeek-Reasoner & 0.345 & 0.655 & 0.612 & 0.570 & 0.622 \\ \hline
+\end{tabular}%
+}
+\end{table}

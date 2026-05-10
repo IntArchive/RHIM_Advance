@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Stratified accuracy by number of hypotheses for pipeline models. Sample sizes shown in parentheses. Performance on 6-8 hypotheses should be interpreted cautiously due to small sample sizes ($n \leq 14$).}
+\label{tab:exp2_stratified_results_pipeline}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccccc}
+\hline
+\textbf{Mode} & \textbf{Model} & \textbf{1 (n=24)} & \textbf{2 (n=92)} & \textbf{3 (n=128)} & \textbf{4 (n=92)} & \textbf{5 (n=42)} & \textbf{6 (n=14)} & \textbf{7 (n=6)} & \textbf{8 (n=2)} \\ \hline
+Pipeline 1           & DS-Chat + DSR      & 0.828 & 0.721 & 0.675 & 0.570 & 0.762 & 0.867 & 1.000 & 0.000 \\
+(Solver-Verifier)    & Gemini-2.5-F + DSR & 0.759 & 0.796 & 0.626 & 0.526 & 0.775 & 0.733 & 0.800 & 0.000 \\ \hline
+Pipeline 2           & DS-Chat + DSR      & 0.828 & 0.712 & 0.782 & 0.712 & 0.667 & 1.000 & 1.000 & 1.000 \\
+(Task-Decomposition) & Gemini-2.5-F + DSR & 0.793 & 0.663 & 0.742 & 0.637 & 0.714 & 0.867 & 1.000 & 0.000 \\ \hline
+\multicolumn{10}{l}{\footnotesize Note: Results for 6-8 hypotheses ($n \leq 14$) have wide confidence intervals and should not be over-interpreted.} \\
+\end{tabular}%
+}
+\smallskip
+\raggedright
+\scriptsize\textit{Abbreviations---}DSR: DeepSeek-Reasoner; DS-Chat: DeepSeek-Chat; Gemini-2.5-F: Gemini-2.5-Flash.
+\end{table}

@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{Error distribution breakdown. FP: False Positive (claimed redundancy when none exists), FN: False Negative (missed actual redundancy), WH: Wrong Hypothesis (detected redundancy but identified incorrect hypothesis).}
+\label{tab:exp2_error_breakdown_pipeline}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\hline
+\textbf{Mode} & \textbf{Model} & \textbf{Total Errors} & \textbf{FP} & \textbf{FN} & \textbf{WH} & \textbf{Error Rate} \\ \hline
+Pipeline 1           & DS-Chat + DSR      & 121 & 78 (64.5\%) & 0 (0.0\%) & 43 (35.5\%) & 30.4\% \\
+(Solver-Verifier)    & Gemini-2.5-F + DSR & 125 & 53 (42.4\%) & 0 (0.0\%) & 72 (57.6\%) & 31.9\% \\ \hline
+Pipeline 2           & DS-Chat + DSR      &  99 & 65 (65.7\%) & 0 (0.0\%) & 34 (34.3\%) & 24.8\% \\
+(Task-Decomposition) & Gemini-2.5-F + DSR & 117 & 86 (73.5\%) & 0 (0.0\%) & 31 (26.5\%) & 29.2\% \\ \hline
+\end{tabular}%
+}
+\smallskip
+\raggedright
+\scriptsize\textit{Abbreviations---}DSR: DeepSeek-Reasoner; DS-Chat: DeepSeek-Chat; Gemini-2.5-F: Gemini-2.5-Flash.
+\end{table}

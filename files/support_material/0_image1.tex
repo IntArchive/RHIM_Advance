@@ -1,0 +1,6 @@
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{./image/data_curation.png}
+    \caption{Overview of the five-stage dataset construction pipeline for RHIM: (1) crawling raw proof problems from Math Stack Exchange, (2) applying two successive filtering stages to yield well-defined proof problems with accepted answers and unambiguous goal statements, (3) reformulating each problem into a canonical structured form that explicitly separates enumerated assumptions from the goal statement, (4) injecting a redundant assumption by extracting an intermediate statement from the accepted proof and appending it in ordinal order to the assumption set---guaranteeing that every injected hypothesis is provably unnecessary via the original proof, and (5) manual quality control verifying display-math formulation, domain accessibility, structural fidelity, and logical consistency, producing high-confidence problems with verified redundancy annotations suitable for rigorous LLM evaluation. Representative examples from RHIM are provided in Appendix~\ref{app:samples_from_RHIM}.}
+    \label{fig:datacuration}
+\end{figure}

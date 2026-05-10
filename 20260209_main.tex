@@ -1,0 +1,296 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{tikz-cd}
+\usepackage{multicol}
+
+% Theorem-style environments
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{task}{Task}[section]
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+\newtheorem{example}{Example}[section]
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1\baselineskip}
+
+\title{Detecting Redundant Hypotheses in Mathematical Proofs: \\ A Benchmark Revealing LLM Failures}
+\author{Hai Dinh, Tuan Luong, Kha Pham}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Identifying and removing redundant hypotheses is fundamental to mathematical discovery, yet the ability of large language models to perform this reasoning remains unexplored. We introduce RHIM, the first benchmark for evaluating redundant hypothesis detection in mathematical proof problems, comprising 3,439 problems with verified ground truth. Through comprehensive experiments with state-of-the-art models including DeepSeek-Reasoner and GPT-5.2, we reveal critical failures across three tasks: classification (false accept rates up to 99.5\%), detection (accuracy 32--72\%), and verification (88--100\% invalid proof acceptance). These results expose fundamental gaps in LLMs' logical reasoning capabilities, demonstrating that despite strong performance on standard benchmarks, current models cannot reliably identify unnecessary assumptions—a capability essential for rigorous mathematical reasoning and theorem refinement.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Large language models have demonstrated remarkable capabilities in mathematical reasoning, showing promise not only for proving established theorems but also for discovering new mathematical results. One of the most natural and productive pathways to mathematical discovery is the refinement of existing theorems through the identification and removal of redundant hypotheses. When a theorem's conclusion can be established without certain assumptions, removing these superfluous conditions yields a strictly stronger result, expanding the theorem's applicability and revealing deeper mathematical structure. Despite the importance of this reasoning pattern in mathematical practice, the ability of current state-of-the-art large language models to detect redundant hypotheses in mathematical problems remains largely unexplored. This paper investigates whether modern LLMs possess the logical reasoning capabilities required to identify when assumptions are unnecessary for establishing a mathematical goal.
+
+We make two primary contributions. First, we introduce RHIM (Redundant Hypothesis Identification in Mathematics), a benchmark comprising 3,439 mathematical proof problems, each containing exactly one redundant hypothesis. To the best of our knowledge, RHIM is the first dataset specifically designed to evaluate redundancy detection in mathematical reasoning. Our construction methodology leverages community-validated solutions from Math Stack Exchange, ensuring that each redundant hypothesis is verifiably unnecessary through an existing proof. The benchmark supports three hierarchical evaluation tasks: classification (determining whether redundancy exists), detection (identifying which hypothesis is redundant), and verification (proving that the identified hypothesis is indeed redundant). Second, through comprehensive experiments with state-of-the-art models including DeepSeek-Reasoner, GPT-5.2, and Gemini-2.5-Flash, we reveal significant failures across all three tasks.
+
+Our experimental findings expose critical limitations in current LLMs' mathematical reasoning capabilities. Models exhibit systematic bias toward predicting redundancy exists, with false accept rates reaching 99.5\% for some systems. Even when redundancy is present, detection accuracy ranges only from 32\% to 72\%, indicating that models struggle to identify which specific assumption is unnecessary. Most concerning, our verification experiments demonstrate that LLMs are unreliable as automated proof checkers, accepting 88--100\% of invalid proofs in controlled settings. These results suggest that despite strong performance on standard mathematical benchmarks, current LLMs lack the rigorous logical reasoning required for redundancy analysis—a fundamental capability for mathematical discovery and theorem refinement.
+
+\section{Related Work}
+\label{sec:relwork}
+
+\section{Preliminaries}
+\label{sec:prelim}
+
+We establish the formal framework for analyzing redundant hypotheses in mathematical proof problems. This formalization provides the theoretical foundation for our benchmark construction and evaluation methodology.
+
+\subsection{Mathematical Proof Problems}
+
+\begin{definition}[Proof Problem]
+\label{def:proof_problem}
+A mathematical proof problem $\mathcal{P}$ is a tuple $(\mathcal{A}, G)$ where $\mathcal{A} = \{A_1, A_2, \ldots, A_n\}$ is a finite set of assumptions (hypotheses), each representing a mathematical statement or condition, and $G$ is the goal statement to be proven. A solution to $\mathcal{P}$ is a valid mathematical proof demonstrating that $G$ follows from $\mathcal{A}$ through sound logical inference.
+\end{definition}
+
+\subsection{Hypothesis Redundancy}
+
+The notion of redundancy captures whether an assumption is essential for establishing the goal statement.
+
+\begin{definition}[Redundant Hypothesis]
+\label{def:redundant}
+Let $\mathcal{P} = (\mathcal{A}, G)$ be a proof problem with $\mathcal{A} = \{A_1, \ldots, A_n\}$. An assumption $A_i \in \mathcal{A}$ is \emph{redundant} if and only if there exists a valid proof of $G$ using only the reduced assumption set $\mathcal{A} \setminus \{A_i\}$.
+\end{definition}
+
+Equivalently, $A_i$ is redundant when its removal does not affect the provability of $G$. We denote the set of all redundant hypotheses in $\mathcal{P}$ as $\mathcal{R}(\mathcal{P}) \subseteq \mathcal{A}$.
+
+\begin{remark}
+Definition~\ref{def:redundant} captures redundancy through \emph{logical sufficiency} rather than derivability. An assumption $A_i$ may be redundant either because it can be derived from $\mathcal{A} \setminus \{A_i\}$, or because it is simply unnecessary for any proof of $G$, even if not derivable. Both cases satisfy Definition~\ref{def:redundant}.
+\end{remark}
+
+\subsection{Problem Characteristics and Scope}
+
+\paragraph{Single Redundancy Constraint.} In this work, we restrict our analysis to problems where $|\mathcal{R}(\mathcal{P})| = 1$, meaning exactly one assumption is redundant. This constraint serves dual purposes: it enables unambiguous evaluation metrics for hypothesis detection, and it isolates the core challenge of identifying logical sufficiency from the combinatorial complexity of multi-hypothesis redundancy. Extensions to multiple redundant hypotheses or joint redundancy structures remain important directions for future investigation.
+
+\paragraph{Ground Truth Construction.} Our benchmark leverages accepted solutions from mathematical forums to construct redundant hypotheses. Specifically, if an assumption $A_i$ appears as an intermediate result in the accepted proof, then by construction, $A_i$ is redundant when added to $\mathcal{A}$—the proof itself witnesses that $G$ is provable from $\mathcal{A} \setminus \{A_i\}$.
+
+\subsection{Evaluation Tasks}
+
+We formalize three hierarchical tasks for assessing LLM capabilities in redundancy reasoning:
+
+\begin{task}[Classification]
+\label{task:classification}
+Given $\mathcal{P} = (\mathcal{A}, G)$, determine whether $|\mathcal{R}(\mathcal{P})| > 0$, i.e., whether at least one redundant hypothesis exists.
+\end{task}
+
+\begin{task}[Detection]
+\label{task:detection}
+Given $\mathcal{P} = (\mathcal{A}, G)$ where $|\mathcal{R}(\mathcal{P})| > 0$, identify $A_i \in \mathcal{R}(\mathcal{P})$.
+\end{task}
+
+\begin{task}[Verification]
+\label{task:verification}
+Given $\mathcal{P} = (\mathcal{A}, G)$ and a hypothesis $A_i \in \mathcal{A}$ claimed to be redundant, construct a valid proof of $G$ from $\mathcal{A} \setminus \{A_i\}$, thereby verifying $A_i \in \mathcal{R}(\mathcal{P})$ per Definition~\ref{def:redundant}.
+\end{task}
+
+Task~\ref{task:verification} is critical: it transforms redundancy detection from pattern matching into rigorous mathematical reasoning, requiring models to construct formal arguments justifying their predictions. This design addresses a fundamental limitation in evaluating LLM mathematical reasoning—the ability to verify, not merely assert, logical relationships.
+
+\section{The RHIM Benchmark}
+\label{sec:dataset}
+
+We introduce RHIM (Redundant Hypothesis Identification in Mathematics), a benchmark designed to evaluate the ability of large language models to detect and reason about redundant hypotheses in mathematical proof problems. RHIM consists of 3,439 problems, each containing exactly one redundant hypothesis constructed through a systematic four-stage pipeline.
+
+\subsection{Dataset Construction Pipeline}
+
+Our construction methodology ensures both the validity of redundant hypotheses and the diversity of mathematical content. Figure~\ref{fig:datacuration} illustrates the complete pipeline.
+
+\paragraph{Stage 1: Data Collection and Preprocessing.}
+We retrieve 11,776 mathematical problems from Math Stack Exchange using its official API. To ensure quality and relevance, we retain only problems tagged as proof-based questions, require the presence of an accepted answer (community-validated solution), and exclude problems containing figures or diagrams that cannot be processed programmatically. This filtering yields an initial corpus of high-quality proof problems suitable for further processing.
+
+\paragraph{Stage 2: Proof Problem Filtering.}
+Not all problems passing Stage 1 are appropriate for redundancy analysis. We apply content-based filtering to exclude problems requesting counterexamples or verification tasks, open-ended exploration problems without clear proof objectives, and problems with ambiguous or underspecified goal statements. After this stage, 3,439 well-defined proof problems remain, each with a clear set of assumptions and a goal statement.
+
+\paragraph{Stage 3: Problem Structuring.}
+Mathematical problems on Math Stack Exchange are presented in natural language with varying formats. To enable systematic hypothesis manipulation, we reformulate each problem into a canonical structured form using DeepSeek-R1. The structured format explicitly separates assumptions from the goal statement:
+
+\begin{verbatim}
+Assumptions:
+  A1: [assumption 1]
+  A2: [assumption 2]
+  ...
+  An: [assumption n]
+Goal:
+  [statement to be proven]
+\end{verbatim}
+
+The model is prompted to extract and enumerate all assumptions while preserving mathematical content and notation. This structuring is crucial for subsequent redundancy injection and ensures consistent problem representation across the benchmark. The complete prompt is provided in Appendix~\ref{app:structure_prompt}.
+
+\paragraph{Stage 4: Redundant Assumption Injection.}
+This stage constructs problems satisfying $|\mathcal{R}(\mathcal{P})| = 1$ by leveraging accepted solutions. The procedure operates as follows. First, from each accepted answer, we extract intermediate mathematical statements using regex-based rules (detailed in Appendix~\ref{app:extraction_rules}). These rules prioritize expressions enclosed in mathematical delimiters (\texttt{\$\$...\$\$}) and statements containing logical or relational symbols ($=$, $\neq$, $<$, $\leq$, $\in$, $\subseteq$, etc.). Second, an extracted statement $S$ becomes a redundant hypothesis candidate if it appears as an intermediate result in the proof. By construction, if $S$ is proven using the original assumptions $\mathcal{A}$, then adding $S$ to $\mathcal{A}$ creates a redundant hypothesis—the proof itself witnesses that the goal $G$ is provable from $\mathcal{A}$ alone. Third, we select exactly one candidate statement per problem and inject it into the structured assumption set, creating $\mathcal{A}' = \mathcal{A} \cup \{S\}$. The augmented problem $\mathcal{P}' = (\mathcal{A}', G)$ now contains a known redundant hypothesis $S$.
+
+This construction ensures ground truth validity: every redundant hypothesis in RHIM is verifiably redundant via the original accepted proof.
+
+\subsection{Dataset Characteristics}
+
+\paragraph{Scale and Diversity.}
+RHIM comprises 3,439 problems spanning multiple mathematical domains, including algebra, number theory, analysis, combinatorics, and topology. The problems vary in difficulty from undergraduate to graduate level, reflecting the diversity of Math Stack Exchange content.
+
+\paragraph{Quality Assurance.}
+Each problem in RHIM satisfies four key properties. First, well-formedness ensures clear separation between assumptions and goal. Second, provability is guaranteed by the existence of a community-accepted proof. Third, ground truth validity is established through constructive proof that the redundant hypothesis is indeed redundant. Fourth, single redundancy ensures exactly one redundant hypothesis per problem.
+
+\paragraph{Data Schema.}
+The complete benchmark is distributed as a structured dataset with the following fields: \texttt{problem\_id} (unique identifier), \texttt{original\_problem} (structured problem without redundancy), \texttt{redundant\_hypothesis} (the injected redundant assumption), \texttt{problem\_with\_redundancy} (augmented problem $\mathcal{P}'$), \texttt{accepted\_proof} (original community solution), \texttt{category} (mathematical domain classification), and \texttt{source\_url} (link to original Math Stack Exchange post). The full schema is detailed in Appendix~\ref{app:schema}.
+
+\subsection{Evaluation Protocol}
+
+RHIM enables evaluation across three complementary dimensions corresponding to Tasks~\ref{task:classification}--\ref{task:verification}.
+
+\paragraph{Balanced Evaluation Sets.}
+To properly assess Task~\ref{task:classification}, we construct evaluation sets containing both positive instances (problems with injected redundant hypotheses $\mathcal{P}'$ from Stage 4) and negative instances (original structured problems without redundancy $\mathcal{P}$ from Stage 3). This balanced design prevents trivial solutions and enables measurement of both precision and recall.
+
+\paragraph{Metrics.}
+For each task, we employ appropriate evaluation metrics. Task 1 (Classification) is evaluated using accuracy, precision, recall, false accept rate (FAR), and true negative rate (TNR). Task 2 (Detection) is measured by exact match accuracy (whether identified hypothesis matches ground truth), precision, and recall. Task 3 (Verification) assesses proof validity via automated checking using a superior LLM as verifier (detailed in Section~\ref{sec:experiments}).
+
+The benchmark and evaluation code are publicly available to facilitate reproducible research on mathematical reasoning in LLMs.
+
+\section{Experiments}
+\label{sec:experiments}
+
+We conduct comprehensive experiments to evaluate state-of-the-art large language models on the three tasks defined in Section~\ref{sec:prelim}. Our experiments reveal critical limitations in LLMs' ability to identify redundant hypotheses and verify mathematical proofs.
+
+\subsection{Experimental Setup}
+
+\paragraph{Models.}
+We evaluate the following state-of-the-art LLMs, selected for their demonstrated strength on mathematical reasoning benchmarks (GSM8K, MATH, MiniF2F). The reasoning models include DeepSeek-Reasoner and GPT-5.2 (reason medium), while the non-reasoning models comprise DeepSeek-Chat, Gemini-2.5-Flash, and Qwen3-Next-80B-A3B-Instruct. All models are accessed via their respective APIs. Generation parameters are set to ensure deterministic outputs: temperature = 0, with model-specific defaults for maximum tokens. Complete hyperparameter configurations are provided in Appendix~\ref{app:hyperparams}.
+
+\paragraph{Evaluation Data.}
+For Tasks~\ref{task:classification} and~\ref{task:detection}, we construct balanced evaluation sets containing problems \emph{with} redundant hypotheses (positive class) and original problems \emph{without} redundant hypotheses (negative class). This design is crucial for measuring bias: if models cannot reliably identify that original problems contain no redundancy, their performance on problems with redundancy is unreliable.
+
+\subsection{Experiment 1: Direct Prompting for Classification and Detection}
+
+\paragraph{Methodology.}
+We evaluate models on Tasks~\ref{task:classification} and~\ref{task:detection} using a single structured prompt that requests both outputs sequentially. The prompt instructs the model to determine whether the problem contains a redundant hypothesis (yes/no), identify which specific assumption is redundant if applicable, and provide justification for the determination. The complete prompt is provided in Appendix~\ref{app:detect_prompt}.
+
+\paragraph{Results: Task 1 (Classification).}
+Table~\ref{tab:exp1_task1} presents classification results. We observe a critical systematic bias across all models: high False Accept Rates (FAR) indicate that models frequently misclassify original problems as containing redundant hypotheses.
+
+\begin{table}[h]
+\centering
+\caption{Task 1 (Classification) results under direct prompting. High FAR values indicate systematic bias toward predicting redundancy.}
+\label{tab:exp1_task1}
+\begin{tabular}{llccccc}
+\hline
+\textbf{Mode} & \textbf{Model} & \textbf{FAR} & \textbf{TNR} & \textbf{Acc} & \textbf{Prec} & \textbf{Rec} \\
+\hline
+\multirow{Reasoning} 
+& DeepSeek-Reasoner & 0.45 & 0.55 & 0.75 & 0.68 & 0.95 \\
+& GPT-5.2 (reason medium) & 0.49 & 0.51 & 0.74 & 0.66 & 0.97 \\
+\hline
+\multirow{Non-reasoning}
+& Qwen3-Next-80B-A3B & 0.66 & 0.34 & 0.67 & 0.60 & 0.99 \\
+& DeepSeek-Chat & 0.995 & 0.005 & 0.50 & 0.50 & 1.00 \\
+& Gemini-2.5-Flash & 0.41 & 0.59 & 0.77 & 0.70 & 0.96 \\
+\hline
+\end{tabular}
+\end{table}
+
+All models exhibit strong bias toward predicting "yes" (redundancy exists), evidenced by near-perfect recall (0.95--1.00) but moderate precision (0.50--0.70). DeepSeek-Chat shows extreme bias with FAR = 0.995, classifying nearly all problems as having redundancy. Even reasoning-capable models (DeepSeek-Reasoner, GPT-5.2) struggle with false accepts (FAR $\approx$ 0.45--0.49). This bias undermines the reliability of downstream detection and verification tasks.
+
+\paragraph{Results: Task 2 (Detection).}
+Table~\ref{tab:exp1_task2} shows detection performance on problems where models predicted redundancy exists. Accuracy measures exact match between predicted and ground truth redundant hypotheses.
+
+\begin{table}[h]
+\centering
+\caption{Task 2 (Detection) results. Performance measured only on instances classified as having redundancy.}
+\label{tab:exp1_task2}
+\begin{tabular}{llccc}
+\hline
+\textbf{Mode} & \textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} \\
+\hline
+\multirow{Reasoning} 
+& DeepSeek-Reasoner & 0.67 & 0.63 & 0.78 \\
+& GPT-5.2 (reason medium) & 0.68 & 0.66 & 0.77 \\
+\hline
+\multirow{Non-reasoning}
+& Qwen3-Next-80B-A3B & 0.58 & 0.55 & 0.82 \\
+& DeepSeek-Chat & 0.32 & 0.39 & 0.64 \\
+& Gemini-2.5-Flash & 0.72 & 0.67 & 0.84 \\
+\hline
+\end{tabular}
+\end{table}
+
+We observe a significant performance gap between classification and detection. While models achieve 74--77\% accuracy on binary classification, detection accuracy drops to 32--72\%. The best-performing model (Gemini-2.5-Flash) achieves only 72\% detection accuracy. Reasoning models show marginal improvement over non-reasoning counterparts (67--68\% vs 72\%), with DeepSeek-Chat being a notable outlier (32\%). Low precision (0.39--0.67) indicates many false positive detections, even when redundancy actually exists.
+
+\paragraph{Analysis.}
+The substantial gap between Tasks 1 and 2 reveals a critical limitation: models can pattern-match superficial signals of redundancy (achieving high classification recall) but lack the deeper logical reasoning required to identify \emph{which} assumption is redundant. This suggests reliance on heuristics rather than rigorous sufficiency analysis.
+
+\subsection{Experiment 2: Agentic Pipeline with Proof Verification}
+
+To evaluate Task~\ref{task:verification} and assess whether LLMs can serve as reliable proof checkers, we implement an agentic evaluation pipeline.
+
+\paragraph{Motivation.}
+Direct evaluation of Task 2 on RHIM is inherently limited: by construction, each problem contains exactly one known redundant hypothesis. However, models may correctly identify \emph{other} redundant hypotheses not captured by our construction. To address this, we require models to prove their detected hypotheses are redundant (Task 3), evaluate proof validity using a superior LLM as an automated verifier, and calibrate verifier reliability on control problems without redundancy.
+
+\paragraph{Pipeline Architectures.}
+We implement two pipeline variants. Pipeline 1 (Multi-agent) employs a judge that performs Task 1 (classification) and Task 2 (detection), a proof strategy planner that generates a proof sketch for the reformulated problem, a mathematician that writes detailed proof based on sketch, and a final reviewer that validates the proof and determines acceptance. Pipeline 2 (Streamlined) consolidates the first three roles into a single judge that performs classification, detection, proof sketch generation, and detailed proof writing, followed by a final reviewer that validates the proof. For both pipelines, DeepSeek-Reasoner serves as the final reviewer, while DeepSeek-Chat (Pipeline 1) and Gemini-2.5-Flash (Pipeline 2) fulfill other roles.
+
+\paragraph{Calibration on Control Set.}
+Before evaluating on problems with redundancy, we calibrate the final reviewer's reliability using original problems (without redundancy). If the reviewer is reliable, it should reject most claimed proofs of redundancy (since none exists) and exhibit low false acceptance rates.
+
+\paragraph{Results: Classification Performance.}
+Table~\ref{tab:exp2_classification} shows classification results for both pipelines on the full evaluation set (problems with and without redundancy).
+
+\begin{table}[h]
+\centering
+\caption{Pipeline classification performance on Task 1. Both pipelines inherit the "yes-bias" from Experiment 1.}
+\label{tab:exp2_classification}
+\begin{tabular}{lcccccc}
+\hline
+\textbf{Pipeline} & \textbf{Model Configuration} & \textbf{Acc} & \textbf{Rec} & \textbf{Prec} & \textbf{FAR} & \textbf{TNR} \\
+\hline
+Pipeline 1 & DeepSeek-Chat + DeepSeek-Reasoner & 0.66 & 1.00 & 0.59 & 0.68 & 0.32 \\
+Pipeline 2 & Gemini-2.5-Flash + DeepSeek-Reasoner & 0.79 & 0.96 & 0.66 & 0.40 & 0.60 \\
+\hline
+\end{tabular}
+\end{table}
+
+Both pipelines exhibit high recall (0.96--1.00) but moderate precision (0.59--0.66). FAR remains problematic: Pipeline 1 misclassifies 68\% of non-redundant problems while Pipeline 2 misclassifies 40\%. Pipeline 2 shows improved TNR (0.60 vs 0.32), suggesting Gemini-2.5-Flash has better calibration than DeepSeek-Chat.
+
+\paragraph{Results: Proof Verification Reliability.}
+Table~\ref{tab:exp2_reviewer} presents the critical finding: the final reviewer's performance on proof validation.
+
+\begin{table}[h]
+\centering
+\caption{Final reviewer performance on proof verification. Metrics with subscript $_{\text{rv}}$ measure reviewer decisions. FAR$_{\text{rv}}$ indicates false acceptance of invalid proofs.}
+\label{tab:exp2_reviewer}
+\begin{tabular}{lccccc}
+\hline
+\textbf{Pipeline} & \textbf{Acc}_{\text{rv}} & \textbf{Rec}_{\text{rv}} & \textbf{Prec}_{\text{rv}} & \textbf{FAR}_{\text{rv}} & \textbf{TNR}_{\text{rv}} \\
+\hline
+Pipeline 1 & 0.33 & 0.57 & 0.45 & 1.00 & 0.00 \\
+Pipeline 2 & 0.53 & 0.73 & 0.61 & 0.88 & 0.125 \\
+\hline
+\end{tabular}
+\end{table}
+
+Pipeline 1 shows catastrophic failure: FAR$_{\text{rv}}$ = 1.00 means the reviewer \emph{accepts every proof} on non-redundant problems, despite redundancy being impossible. Among 135 original problems (without redundancy) classified as having redundancy, the reviewer accepted all 135 purported proofs. Pipeline 2 performs better but remains unreliable: FAR$_{\text{rv}}$ = 0.88, accepting 88\% of invalid proofs. Overall verification accuracy is extremely low (0.33--0.53).
+
+\paragraph{Analysis.}
+These results reveal a fundamental flaw: \textbf{LLMs cannot serve as reliable automated proof checkers}. The final reviewer, despite being a state-of-the-art reasoning model (DeepSeek-Reasoner), systematically accepts invalid proofs. This failure mode has three severe implications. First, verification unreliability means that even when models correctly identify redundant hypotheses, we cannot trust their generated proofs without human review. Second, false confidence arises as models produce fluent, plausible-sounding proofs that are logically invalid. Third, evaluation challenges emerge because the inability to automatically verify proofs complicates benchmark evaluation and limits scalability.
+
+The near-perfect false acceptance rate in Pipeline 1 is particularly concerning—it suggests the reviewer may be performing superficial coherence checking rather than rigorous logical verification.
+
+\section{Discussion and Conclusion}
+\label{sec:conclusion}
+
+We introduced RHIM, the first benchmark for evaluating redundant hypothesis detection in mathematical proofs, and demonstrated that state-of-the-art LLMs exhibit critical failures across three tasks. Models show systematic bias toward predicting redundancy exists (false accept rates up to 99.5\%), struggle to identify which specific hypothesis is redundant (32--72\% accuracy), and prove fundamentally unreliable as proof verifiers (accepting 88--100\% of invalid proofs). These failures reveal that despite strong performance on standard mathematical benchmarks, current LLMs lack the rigorous logical reasoning required to analyze sufficiency relationships between assumptions and goals.
+
+Our findings have significant implications for deploying LLMs in mathematical research. The inability to reliably detect redundant hypotheses—a reasoning pattern central to theorem refinement and mathematical discovery—suggests that models rely on pattern matching rather than sound deductive reasoning. Future work should extend our methodology to multi-hypothesis redundancy and explore integration with formal verification tools. RHIM provides a concrete testbed for measuring progress toward genuine logical reasoning capabilities in language models.
+\end{document}

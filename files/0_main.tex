@@ -1,0 +1,163 @@
+\documentclass[a4paper,12pt]{article} 
+\usepackage{iclr2026_conference,times}
+% \usepackage{parskip}
+\input{math_commands.tex}
+% \usepackage{hyperref}
+\usepackage{url}
+\usepackage{amsthm} % đặt trong phần preamble
+
+% Định nghĩa môi trường "definition"
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\usepackage{ragged2e}
+\usepackage{minted}
+\usepackage{multirow}  % Required for multirow cells
+\usepackage{array}     % For better column formatting
+\usepackage{tabularx} % Add to preamble
+
+% \usepackage{opticameet3}
+\newcommand\authormark[1]{\textsuperscript{#1}}
+%% standard packages and arguments should be modified as needed
+\usepackage{amsmath,amssymb}
+% \usepackage[colorlinks=true,bookmarks=false,citecolor=blue,urlcolor=blue]{hyperref} %pdflatex
+%\usepackage[breaklinks,colorlinks=true,bookmarks=false,citecolor=blue,urlcolor=blue]{hyperref} %latex w/dvipdf
+\usepackage{listings}
+\usepackage{xcolor}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                         
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+
+\lstset{style=mystyle}
+
+\usepackage{array} % in your preamble
+\newcolumntype{Y}{>{\centering\arraybackslash}X}         % centered X column
+
+% \setlength{\parindent}{0pt}
+
+% For citation
+% \usepackage[style=authoryear,backend=biber]{biblatex}
+% \addbibresource{reference.bib}
+% \usepackage{natbib} 
+% \newcommand{\fetal}[1]{%
+%   \citeauthor{#1}~\emph{et\,al.} (\citeyear{#1})%
+% }
+\usepackage[most]{tcolorbox}
+\newtcbox{\inlinecode}{on line,
+  box align=base,
+  colback=gray!20,    % background color
+  colframe=gray!50,   % border color
+  boxrule=0.5pt,
+  arc=3pt,            % curve angle
+  left=2pt, right=2pt, top=1pt, bottom=1pt,
+  fontupper=\ttfamily\footnotesize % monospace font
+}
+
+
+\usepackage{enumitem} %customize bullet and ...
+
+\begin{document}
+\title{RHIM: A Benchmark for Redundant Hypothesis Identification in Mathematical Problems}
+
+\author{Hai Dinh\authormark{1,*}, Tuan Luong\authormark{1}, and Kha Pham\authormark{1}}
+
+\address{\authormark{1}Mathematics - Infomatics Department, Ho Chi Minh University of Education}
+% \authormark{2}Mathematics - Infomatics Department, Ho Chi Minh University of Education\\
+% \authormark{3}Mathematics - Infomatics Department, Ho Chi Minh University of Education}
+
+\email{\authormark{@}dinh.minh.hai259@gmail.com} %% email address is required
+% Định nghĩa lại ký hiệu chú thích thành dấu sao
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+\footnotetext[1]{These authors contributed equally to this work.}
+% Khôi phục lại định dạng chú thích mặc định (số)
+\renewcommand{\thefootnote}{\arabic{footnote}}
+\begin{abstract}
+This paper introduces the Redundant Hypothesis Identification in Mathematics (\textbf{RHIM}) benchmark for evaluating large language models' ability to detect redundant assumptions in mathematical problems. RHIM is constructed by structuring proof-based problems from Math Stack Exchange and systematically injecting controlled redundant assumptions, with each problem automatically formatted to separate assumptions from problem statements using DeepSeekR1. Our evaluation of leading LLMs (DeepSeekR1, ChatGPT-o1, GPT-4o, and Gemini-2.0-flash) reveals a critical gap: while models achieve 92-98\% accuracy in identifying the presence of redundant assumptions, they perform substantially worse (27-49\% accuracy) in precisely identifying which assumption is redundant. When tested on unmodified problems without redundancies, these models exhibit strong confirmation bias, frequently misidentifying non-redundant assumptions as redundant. These findings highlight both the potential and limitations of current LLMs in formal mathematical reasoning and theorem refinement.
+\end{abstract}
+%% Do not add a copyright statement. Optica will add it.
+\input{1_introduction.tex}
+\input{2_related_work.tex}
+\input{3_preliminaries.tex}
+% \input{4_methodology.tex}
+\input{4_method_1}
+\input{5_experiments.tex}
+\input{6_conclusion_and_futurework.tex}
+% \input{7_appendix.tex}
+
+\begin{thebibliography}{9}
+\bibitem{davies2021advancemathematics}
+Davies, A., Veličković, P., Buesing, L., Blackwell, S., Zheng, D., Tomašev, N., ... \& Kohli, P. (2021). \emph{Advancing mathematics by guiding human intuition with AI}. Nature, 600(7887), 70-74.
+
+\bibitem{petrov2025proof}
+Petrov, Ivo and Dekoninck, Jasper and Baltadzhiev, Lyuben and Drencheva, Maria and Minchev, Kristian and Balunovi{\'c}, Mislav and Jovanovi{\'c}, Nikola and Vechev, Martin. (2025). \emph{Proof or Bluff? Evaluating LLMs on 2025 USA Math Olympiad}. arXiv preprint arXiv:2503.21934. Retrieved from
+\url{https://arxiv.org/abs/2503.21934}
+
+\bibitem{deepseekr1}
+Guo, Daya, et al. (2025). \emph{Deepseek-r1: Incentivizing reasoning capability in llms via reinforcement learning}. arXiv preprint arXiv:2501.12948. Retrieved from \url{https://arxiv.org/abs/2501.12948}
+
+\bibitem{balunovic2025matharena}
+Mislav Balunović and Jasper Dekoninck and Ivo Petrov and Nikola Jovanović and Martin Vechev. (2025). \emph{Matharena: Evaluating llms on uncontaminated math competitions}. URL https://matharena.ai/.
+
+
+\bibitem{openai2024}
+OpenAI. (2024). \emph{GPT-4 technical report}. arXiv preprint arXiv:2303.08774. Retrieved from \url{https://arxiv.org/abs/2303.08774}
+
+
+\bibitem{deepseek2024}
+Shao, Z., Wang, P., Zhu, Q., Xu, R., Song, J., Bi, X., Zhang, H., Zhang, M., Li, Y. K., Wu, Y., \& Guo, D. (2024). \emph{DeepSeekMath: Pushing the limits of mathematical reasoning in open language models}. arXiv preprint arXiv:2403.05530. Retrieved from \url{https://arxiv.org/abs/2402.03300}
+
+\bibitem{chen2024alphamath}
+Chen, G., Liao, M., Li, C., \& Fan, K. (2024). \emph{AlphaMath Almost Zero: Process supervision without process}. arXiv preprint arXiv:2405.03553. Retrieved from \url{https://arxiv.org/abs/2405.03553}
+
+\bibitem{hendrycks2021math}
+Hendrycks, D., Basart, S., Kadavath, S., Desai, N., Zhu, S., Krasheninnikov, D., ... \& Song, D. (2021). \emph{Measuring mathematical problem solving with the MATH dataset}. arXiv preprint arXiv:2103.03874. Retrieved from \url{https://arxiv.org/abs/2103.03874}
+
+
+\bibitem{zheng2022minif2f}
+Zheng, K., Han, J. M., \& Polu, S. (2022). \emph{MiniF2F: A cross-system benchmark for formal Olympiad-level mathematics}. arXiv preprint arXiv:2109.00110. Published at ICLR 2022. Retrieved from \url{https://arxiv.org/abs/2109.00110}
+
+\bibitem{minaee2024llmsurvey}
+Minaee, S., Mikolov, T., Nikzad, N., Chenaghlu, M., Socher, R., Amatriain, X., \& Gao, J. (2024). \emph{Large Language Models: A Survey}. arXiv. \url{https://arxiv.org/abs/2402.06196}
+
+\bibitem{li2025system1system2}
+Li, Z.-Z., Zhang, D., Zhang, M.-L., Zhang, J., Liu, Z., Yao, Y., Xu, H., Zheng, J., Wang, P.-J., Chen, X., Zhang, Y., Yin, F., Dong, J., Guo, Z., Song, L., \& Liu, C.-L. (2025). \emph{From System 1 to System 2: A Survey of Reasoning Large Language Models}. arXiv. \url{https://arxiv.org/abs/2502.17419}
+
+\bibitem{cobbe2021training}
+Cobbe, K., Kosaraju, V., Bavarian, M., Chen, M., Jun, H., Kaiser, L., ... \& Schulman, J. (2021). \emph{Training verifiers to solve math word problems}. arXiv preprint arXiv:2110.14168.
+
+\bibitem{amini2019@mathqa}
+Amini, A., Gabriel, S., Lin, P., Koncel-Kedziorski, R., Choi, Y., \& Hajishirzi, H. (2019). \emph{Mathqa: Towards interpretable math word problem solving with operation-based formalisms}. arXiv preprint arXiv:1905.13319.
+
+\bibitem{odysseymath}
+Netmind.AI. Odyssey-math. https://github.com/protagolabs/odyssey-math/tree/main, 2024. Accessed:
+April 22, 2024.
+
+\bibitem{khamassi2024}
+Khamassi, M., Nahon, M., \& Chatila, R. (2024). Strong and weak alignment of large language models with human values. Scientific Reports, 14(1), 19399.
+
+
+
+\end{thebibliography}
+% \bibliographystyle{plain} % or "alpha", "abbrv", "ieeetr", "apalike", etc.
+% \bibliography{references} % no file extension
+\input{7_appendix.tex}
+\end{document}
